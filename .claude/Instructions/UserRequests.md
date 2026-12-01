@@ -1,6 +1,6 @@
-# User Requests
+# User Requests v1.0.0
 
-Standing rules from the user for every project created from this template. Restructured from upstream `CLAUDE.md` (version recorded in the first line of `.claude/Upstream/UserRequests.md`); upstream updates are detected by the SessionStart hook, so do NOT fetch the Gist yourself.
+Standing rules from the user for every project created from claude-md-template (based on konbraphat51's CLAUDE.md Gist). Template updates are detected by the SessionStart hook, so do NOT fetch them yourself. Bump the version in the first line whenever this file is changed in the template repo.
 
 ## 1. Conversation
 
