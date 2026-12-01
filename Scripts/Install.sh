@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs this template's Claude setup (rules, upstream snapshot, update-check hook) into an existing project.
+# Installs this template's Claude setup (rules and update-check hook) into an existing project.
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
@@ -12,13 +12,12 @@ TARGET="$(cd "$1" && pwd)"
 IMPORT_LINE="@.claude/Instructions/UserRequests.md"
 
 mkdir -p "$TARGET/.claude"
-for dir in Instructions Upstream Hooks; do
+for dir in Instructions Hooks; do
   rm -rf "${TARGET:?}/.claude/$dir"
   cp -R "$TEMPLATE/.claude/$dir" "$TARGET/.claude/$dir"
 done
-rm -f "$TARGET/.claude/Upstream/UserRequests.latest.md"
 chmod +x "$TARGET/.claude/Hooks/CheckUpstreamUpdate.sh"
-echo "Copied .claude/{Instructions,Upstream,Hooks}"
+echo "Copied .claude/{Instructions,Hooks}"
 
 # CLAUDE.md: create, or add the import line to an existing one.
 if [ ! -f "$TARGET/CLAUDE.md" ]; then
