@@ -33,7 +33,7 @@ Update this project's claude-md-template setup from https://github.com/Aotumuri/
 For a project where you only want the usage-limit measures, not the coding rules:
 
 ```text
-From https://github.com/Aotumuri/claude-md-template, copy only these into this repository: .claude/agents/Explore.md (Explore on haiku), .claude/skills/Handoff/, the "env" block of .claude/settings.json, and section 11 "Usage limits and context economy" plus "Compact instructions" of .claude/Instructions/UserRequests.md (append them to our CLAUDE.md). Keep our existing files and settings. Commit with "chore: add usage-saving Claude setup".
+From https://github.com/Aotumuri/claude-md-template, copy only these into this repository: .claude/agents/Explore.md (Explore on haiku), .claude/skills/Handoff/, the "env" block of .claude/settings.json, and section 11 "Usage limits" plus "Compact instructions" of .claude/Instructions/UserRequests.md (append them to our CLAUDE.md). Keep our existing files and settings. Commit with "chore: add usage-saving Claude setup".
 ```
 
 See [ModelAndUsage.md](ModelAndUsage.md) for what these settings do.

@@ -35,7 +35,7 @@ flowchart LR
 | `.claude/agents/Explore.md` | `model: haiku` | Overrides the built-in Explore, which otherwise runs on Opus on a subscription |
 | `.claude/settings.json` | `env.CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"` | Subagents without their own `model` field run on Sonnet instead of your main model |
 | `.claude/skills/Handoff/` | `/handoff` | Saves the task state so you can `/clear` and continue in a small context |
-| `UserRequests.md` §11 | rules | Claude reads narrowly, delegates searches, trims output, and suggests `/clear`, `/compact` or a model switch |
+| `UserRequests.md` §11 | 3 rules | Claude delegates searches to Explore, keeps output short, and suggests a model switch or `/handoff` + `/clear` |
 | `UserRequests.md` "Compact instructions" | rules | What `/compact` and auto-compact keep |
 | `CLAUDE.md` | HTML comments | Comments are stripped before Claude reads the file, so guidance for humans costs no tokens |
 
