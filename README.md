@@ -12,7 +12,7 @@ A template repository that gives every project the same Claude Code rules (`CLAU
 | `.claude/Instructions/UserRequests.md` | The rules. First line holds the version (`v1.1.0`). |
 | `.claude/Hooks/CheckUpstreamUpdate.sh` | Weekly check against this template repo (SessionStart hook). |
 | `.claude/settings.json` | Registers the hook, denies reading secret `.env` files, runs unpinned subagents on Sonnet. |
-| `.claude/agents/` | Subagents: `Explore` (Haiku), `code-reviewer` and `docs-syncer` (Sonnet). |
+| `.claude/agents/Explore.md` | Overrides the built-in `Explore` subagent to run on Haiku instead of Opus. |
 | `.claude/skills/` | `/handoff` (save state before `/clear`) and `/fill-claude-notes`. |
 | `Scripts/Install.sh` | Installs the setup into an existing project. |
 

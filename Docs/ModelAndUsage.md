@@ -27,15 +27,12 @@ Switch with `/model <alias>` (Enter saves it as your default, `s` for this sessi
 ```mermaid
 flowchart LR
   Main["Main session<br/>(your /model)"] -->|broad search| Explore["Explore<br/>haiku"]
-  Main -->|review a diff| Reviewer["code-reviewer<br/>sonnet"]
-  Main -->|update docs| Docs["docs-syncer<br/>sonnet"]
   Main -->|other subagents| GP["general-purpose etc.<br/>sonnet via env"]
 ```
 
 | Where | Setting | Effect |
 | --- | --- | --- |
 | `.claude/agents/Explore.md` | `model: haiku` | Overrides the built-in Explore, which otherwise runs on Opus on a subscription |
-| `.claude/agents/CodeReviewer.md`, `DocsSyncer.md` | `model: sonnet` | Reviews and doc updates in a fresh, cheaper context |
 | `.claude/settings.json` | `env.CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"` | Subagents without their own `model` field run on Sonnet instead of your main model |
 | `.claude/skills/Handoff/` | `/handoff` | Saves the task state so you can `/clear` and continue in a small context |
 | `UserRequests.md` §11 | rules | Claude reads narrowly, delegates searches, trims output, and suggests `/clear`, `/compact` or a model switch |
