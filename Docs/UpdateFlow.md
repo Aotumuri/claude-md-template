@@ -41,4 +41,4 @@ sequenceDiagram
 - `.claude/State/` is git-ignored: each machine/clone keeps its own check timestamp and pending file.
 - Declining an update deletes the pending file; it is re-detected at the next weekly check.
 - The `startup` matcher means resume / clear / compact do not trigger the check.
-- Only the rules file is synced; hook or settings changes must be re-installed with `Scripts/Install.sh`.
+- Only the rules file is synced; changes to hooks, settings, subagents or skills reach a project when you re-run `Scripts/Install.sh` (or paste the update prompt from [SetupPrompt.md](SetupPrompt.md)).
