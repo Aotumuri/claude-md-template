@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs this template's Claude setup (rules and update-check hook) into an existing project.
+# Installs this template's Claude setup (rules, update-check hook, settings, subagents and skills) into an existing project.
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
@@ -19,6 +19,16 @@ done
 chmod +x "$TARGET/.claude/Hooks/CheckUpstreamUpdate.sh"
 echo "Copied .claude/{Instructions,Hooks}"
 
+# Subagents and skills: add or overwrite the template's own entries, keep the project's others.
+mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills"
+cp "$TEMPLATE"/.claude/agents/*.md "$TARGET/.claude/agents/"
+for skill in "$TEMPLATE"/.claude/skills/*/; do
+  name="$(basename "$skill")"
+  rm -rf "${TARGET:?}/.claude/skills/$name"
+  cp -R "$skill" "$TARGET/.claude/skills/$name"
+done
+echo "Copied .claude/agents and .claude/skills"
+
 # CLAUDE.md: create, or add the import line to an existing one.
 if [ ! -f "$TARGET/CLAUDE.md" ]; then
   cp "$TEMPLATE/CLAUDE.md" "$TARGET/CLAUDE.md"
@@ -28,23 +38,31 @@ elif ! grep -qF "$IMPORT_LINE" "$TARGET/CLAUDE.md"; then
   echo "Appended import line to existing CLAUDE.md"
 fi
 
-# settings.json: create, or merge the SessionStart hook with jq.
+# settings.json: create, or deep-merge the template's settings (existing scalar values win, lists are unioned).
 SETTINGS="$TARGET/.claude/settings.json"
 if [ ! -f "$SETTINGS" ]; then
   cp "$TEMPLATE/.claude/settings.json" "$SETTINGS"
   echo "Created .claude/settings.json"
-elif grep -q "CheckUpstreamUpdate.sh" "$SETTINGS"; then
-  echo ".claude/settings.json already has the hook"
 elif command -v jq >/dev/null; then
-  merged="$(jq -s '.[0] * {hooks: ((.[0].hooks // {}) + {SessionStart: ((.[0].hooks.SessionStart // []) + .[1].hooks.SessionStart)})}' "$SETTINGS" "$TEMPLATE/.claude/settings.json")"
+  merged="$(jq -s '
+    def merge($a; $b):
+      if ($a | type) == "object" and ($b | type) == "object" then
+        reduce (($b + $a) | keys_unsorted[]) as $k ($a; .[$k] = merge($a[$k]; $b[$k]))
+      elif ($a | type) == "array" and ($b | type) == "array" then
+        reduce $b[] as $x ($a; if any(.[]; . == $x) then . else . + [$x] end)
+      elif $a == null then $b
+      else $a end;
+    merge(.[0]; .[1])' "$SETTINGS" "$TEMPLATE/.claude/settings.json")"
   printf '%s\n' "$merged" >"$SETTINGS"
-  echo "Merged SessionStart hook into .claude/settings.json"
+  echo "Merged template settings into .claude/settings.json"
 else
-  echo "WARNING: jq not found. Merge hooks.SessionStart from $TEMPLATE/.claude/settings.json manually." >&2
+  echo "WARNING: jq not found. Merge $TEMPLATE/.claude/settings.json into $SETTINGS manually." >&2
 fi
 
-# .gitignore: keep per-machine check state out of git.
+# .gitignore: keep per-machine state and personal files out of git.
 touch "$TARGET/.gitignore"
-grep -qxF ".claude/State/" "$TARGET/.gitignore" || echo ".claude/State/" >>"$TARGET/.gitignore"
+for entry in ".claude/State/" ".claude/settings.local.json" "CLAUDE.local.md"; do
+  grep -qxF "$entry" "$TARGET/.gitignore" || echo "$entry" >>"$TARGET/.gitignore"
+done
 
 echo "Done. Start claude in $TARGET to load the rules."
