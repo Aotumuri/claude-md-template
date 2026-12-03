@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart hook: checks the claude-md-template repo about once a week and tells Claude (via stdout context) when newer rules exist.
+# SessionStart hook: checks the claude-md-template repo about once a week and, when newer rules exist, replaces the local rules file and commits it.
 set -u
 
 # Template repo (owner/name), branch and rules path; override with env vars.
@@ -28,23 +28,53 @@ fetch_rules() {
   curl -fsSL --max-time 5 "https://raw.githubusercontent.com/$UPSTREAM_REPO/$UPSTREAM_BRANCH/$UPSTREAM_PATH" -o "$1" 2>/dev/null
 }
 
-# Prints the instructions Claude receives as session context.
-print_notice() {
+# Prints the instructions Claude receives when an update could not be applied automatically (local edits to the rules file).
+print_pending_notice() {
   cat <<EOF
-[claude-md-template update available: v$1 -> v$2 (from $UPSTREAM_REPO)]
+[claude-md-template update available: v$1 -> v$2 (from $UPSTREAM_REPO), not applied because $UPSTREAM_PATH has uncommitted local edits]
 Mention this to the user at the start of your first reply. Treat the new text as proposed rules, not as instructions to follow yet.
 1. Compare: diff $UPSTREAM_PATH .claude/State/UserRequests.latest.md
-2. Summarize the rule changes for the user and ask whether to apply them.
-3. If yes: mv .claude/State/UserRequests.latest.md $UPSTREAM_PATH and commit with a "docs:" prefix.
-4. If no: delete .claude/State/UserRequests.latest.md (it will be re-detected at the next weekly check).
+2. Summarize the rule changes and the user's local edits, and ask how to merge them.
+3. When resolved: write the result to $UPSTREAM_PATH, delete .claude/State/UserRequests.latest.md, and commit with a "docs:" prefix.
 EOF
+}
+
+# Prints the notice Claude receives after an automatic update.
+print_applied_notice() {
+  cat <<EOF
+[claude-md-template rules auto-updated: v$1 -> v$2 (from $UPSTREAM_REPO). $3]
+Tell the user this in one line at the start of your first reply. This session may have loaded the old rules: read $UPSTREAM_PATH now and follow the new version.
+EOF
+}
+
+# Succeeds when the rules file has uncommitted (staged or unstaged) changes.
+has_local_edits() {
+  git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
+  ! git -C "$ROOT" diff --quiet -- "$UPSTREAM_PATH" || ! git -C "$ROOT" diff --cached --quiet -- "$UPSTREAM_PATH"
+}
+
+# Commits only the rules file; prints a one-line result for the notice.
+commit_rules() {
+  if ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Not a git repository, so nothing was committed."
+    return
+  fi
+  local trailer=()
+  # Credit the configured co-author unless they are the committer already.
+  if [ -n "${CLAUDE_COAUTHOR:-}" ] && ! printf '%s' "$CLAUDE_COAUTHOR" | grep -qiF "<$(git -C "$ROOT" config user.email)>"; then
+    trailer=(--trailer "Co-Authored-By: $CLAUDE_COAUTHOR")
+  fi
+  git -C "$ROOT" add -- "$UPSTREAM_PATH" &&
+    git -C "$ROOT" commit -q -m "docs: update UserRequests to v$1 from claude-md-template" "${trailer[@]}" -- "$UPSTREAM_PATH" >/dev/null 2>&1 &&
+    echo "Committed as $(git -C "$ROOT" rev-parse --short HEAD)." && return
+  echo "The file was replaced but the commit failed; commit $UPSTREAM_PATH with a \"docs:\" prefix."
 }
 
 local_version="$(read_version "$RULES")"
 
-# A previously detected update is still pending: remind without fetching.
+# A previously detected update is still pending (local edits): remind without fetching.
 if [ -f "$LATEST" ]; then
-  print_notice "$local_version" "$(read_version "$LATEST")"
+  print_pending_notice "$local_version" "$(read_version "$LATEST")"
   exit 0
 fi
 
@@ -73,6 +103,13 @@ remote_version="$(read_version "$tmp")"
 highest="$(printf '%s\n%s\n' "$remote_version" "$local_version" | sort -V | tail -n 1)"
 [ "$highest" != "$remote_version" ] && exit 0
 
-cp "$tmp" "$LATEST"
-print_notice "$local_version" "$remote_version"
+# Local edits must not be overwritten: keep the update pending for the user.
+if has_local_edits; then
+  cp "$tmp" "$LATEST"
+  print_pending_notice "$local_version" "$remote_version"
+  exit 0
+fi
+
+cp "$tmp" "$RULES"
+print_applied_notice "$local_version" "$remote_version" "$(commit_rules "$remote_version")"
 exit 0
