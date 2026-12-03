@@ -41,4 +41,4 @@ sequenceDiagram
 - `.claude/State/` は git 管理外で、マシン／clone ごとにチェック時刻と保留ファイルを持ちます。
 - 更新を断ると保留ファイルを削除し、次の週次チェックで再検出されます。
 - matcher が `startup` なので、resume / clear / compact では実行されません。
-- 同期されるのはルールファイルのみです。フックや settings の変更は `Scripts/Install.sh` で再インストールしてください。
+- 同期されるのはルールファイルのみです。フック・settings・サブエージェント・スキルの変更は、`Scripts/Install.sh` を再実行する（または [SetupPrompt.ja.md](SetupPrompt.ja.md) の更新プロンプトを貼る）と反映されます。
