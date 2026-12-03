@@ -36,7 +36,6 @@ flowchart LR
 | `.claude/settings.json` | `env.CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"` | `model` 指定のないサブエージェントがメインのモデルではなく Sonnet で動く |
 | `.claude/skills/Handoff/` | `/handoff` | 作業状態を保存し、`/clear` 後に小さいコンテキストで再開できる |
 | `UserRequests.md` 11 章 | 3 行のルール | Claude が検索を Explore に任せ、出力を短く保ち、モデル切替や `/handoff` → `/clear` を提案する |
-| `UserRequests.md`「Compact instructions」 | ルール | `/compact` や自動圧縮で何を残すか |
 | `CLAUDE.md` | HTML コメント | コメントは Claude が読む前に除去されるので、人間向けの説明はトークンを消費しない |
 
 2 つのスキルは `disable-model-invocation: true` なので、コマンドを打つまで説明文もコンテキストに入りません。
