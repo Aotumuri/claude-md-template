@@ -85,7 +85,7 @@ def transcribe(
 - Commit granularly: one small, self-contained unit per commit, committed as soon as its checks pass. Never bundle a whole subsystem.
 - Angular Conventional Commits prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, …). Changes in `/ResearchNotes/` use `resn:`.
 - `git commit`: allowed without asking.
-- Co-author: end every commit message with `Co-Authored-By: <value of env CLAUDE_COAUTHOR>` when it is set (a PreToolUse hook blocks commits without it).
+- Co-author: when the session context says the co-author check is on, end every commit message with that `Co-Authored-By:` line (a hook blocks commits without it).
 - `git push`: only with the user's permission — EXCEPT in a cloud environment (e.g. Claude Code on the web), where pushing is always allowed.
 
 ## 7. Environment variables
