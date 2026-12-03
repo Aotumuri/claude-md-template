@@ -16,7 +16,7 @@ for dir in Instructions Hooks; do
   rm -rf "${TARGET:?}/.claude/$dir"
   cp -R "$TEMPLATE/.claude/$dir" "$TARGET/.claude/$dir"
 done
-chmod +x "$TARGET/.claude/Hooks/CheckUpstreamUpdate.sh"
+chmod +x "$TARGET"/.claude/Hooks/*.sh
 echo "Copied .claude/{Instructions,Hooks}"
 
 # Subagents and skills: add or overwrite the template's own entries, keep the project's others.
