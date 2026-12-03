@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-全プロジェクトに同じ Claude Code ルール（`CLAUDE.md`）と、Anthropic 公式のガイドに沿った使用量節約用のサブエージェント・スキルを配るテンプレートリポジトリです。SessionStart フックがこのテンプレートリポジトリを週 1 回程度チェックし、派生プロジェクトに新しいルールを適用する前にあなたに確認します。
+全プロジェクトに同じ Claude Code ルール（`CLAUDE.md`）と、Anthropic 公式のガイドに沿った使用量節約用のサブエージェント・スキルを配るテンプレートリポジトリです。SessionStart フックがこのテンプレートリポジトリを週 1 回程度チェックし、新しいルールがあれば派生プロジェクトに自動で適用してコミットします。また、Claude のコミットに必ずあなたが co-author として入るようにするフックも含みます。
 
 ## ファイル構成
 
@@ -10,8 +10,9 @@
 | --- | --- |
 | `CLAUDE.md` | 入口。ルールを import し、プロジェクト固有の `## Claude Notes` を持つ |
 | `.claude/Instructions/UserRequests.md` | ルール本体。1 行目にバージョン（`v1.1.0`） |
-| `.claude/Hooks/CheckUpstreamUpdate.sh` | このテンプレートリポジトリとの週次チェック（SessionStart フック） |
-| `.claude/settings.json` | フックの登録、秘密の `.env` の読み取り禁止、モデル未指定のサブエージェントを Sonnet で実行 |
+| `.claude/Hooks/CheckUpstreamUpdate.sh` | このテンプレートリポジトリとの週次チェック。新しいルールを適用してコミット（SessionStart フック） |
+| `.claude/Hooks/RequireCoAuthor.sh` | `Co-Authored-By: $CLAUDE_COAUTHOR` のない Claude の `git commit` をブロック（PreToolUse フック） |
+| `.claude/settings.json` | フックの登録、`CLAUDE_COAUTHOR` の設定、秘密の `.env` の読み取り禁止、モデル未指定のサブエージェントを Sonnet で実行 |
 | `.claude/agents/Explore.md` | 組み込みの `Explore` サブエージェントを Opus ではなく Haiku で動かす |
 | `.claude/skills/` | `/handoff`（`/clear` 前に状態を保存）と `/fill-claude-notes` |
 | `Scripts/Install.sh` | 既存プロジェクトへのインストール |
@@ -44,7 +45,7 @@ claude-md-template/Scripts/Install.sh path/to/MyProject
 
 ## 2 回目以降の実行
 
-プロジェクトで `claude` を起動するだけです。新規セッション開始時にフックが自動で走り、取得は最大 7 日に 1 回、テンプレートに新バージョンがない限り何も表示しません。
+プロジェクトで `claude` を起動するだけです。新規セッション開始時にフックが自動で走り、取得は最大 7 日に 1 回、テンプレートに新バージョンがあれば自動で適用・コミットし、なければ何も表示しません。
 
 全プロジェクトのルールを変えるには、このリポジトリの `.claude/Instructions/UserRequests.md` を編集し、1 行目のバージョンを上げて push します。
 
@@ -58,6 +59,7 @@ claude-md-template/Scripts/Install.sh path/to/MyProject
 | `/usage`、`/context` | 使用量とコンテキストの内訳を確認 |
 | `rm -rf .claude/State && .claude/Hooks/CheckUpstreamUpdate.sh` | 今すぐ更新チェック |
 | `CLAUDE_UPSTREAM_CHECK_DAYS=1` | 環境変数: チェック間隔（日）を変更 |
+| `CLAUDE_COAUTHOR` | 環境変数（`.claude/settings.json` 内）: co-author として記載する人。自分に書き換えるか、`""` で無効化 |
 | `CLAUDE_UPSTREAM_REPO=<owner/name>` | 環境変数: 別のテンプレートリポジトリ（fork など）を参照。ブランチは `CLAUDE_UPSTREAM_BRANCH` |
 
 ## クレジット
