@@ -48,8 +48,8 @@ sequenceDiagram
 - ネットワーク／認証エラー時は何も出さず、タイムスタンプも更新しないため次のセッションで再試行します。
 - `.claude/State/` は git 管理外で、マシン／clone ごとにチェック時刻と保留ファイルを持ちます。
 - matcher が `startup` なので、resume / clear / compact では実行されません。
-- 同期されるのはルールファイルのみです。フック・settings・サブエージェント・スキルの変更は、`Scripts/Install.sh` を再実行する（または [SetupPrompt.ja.md](SetupPrompt.ja.md) の更新プロンプトを貼る）と反映されます。
+- 同期されるのはルールファイルのみです。フック・settings・サブエージェント・スキルの変更は、`Scripts/Install.sh` を再実行する（または [README](../README.ja.md) の更新プロンプトを貼る）と反映されます。
 
 ## Co-author フック
 
-`.claude/Hooks/RequireCoAuthor.sh`（PreToolUse、`Bash`）は、`Co-Authored-By: $CLAUDE_COAUTHOR` を含まない `git commit` コマンドをブロックし、追加すべき行を Claude に伝えます。Claude はその行を付けてやり直します。`CLAUDE_COAUTHOR` は `.claude/settings.json` の `env` で設定されています。`.claude/settings.local.json` で上書きでき、`""` にするとチェックを無効にできます。対象は Claude が行うコミットだけで、あなたがターミナルで行うコミットには影響しません。
+`.claude/Hooks/RequireCoAuthor.sh`（PreToolUse、`Bash`）は、`Co-Authored-By: $CLAUDE_COAUTHOR` を含まない `git commit` コマンドをブロックし、追加すべき行を Claude に伝えます。Claude はその行を付けてやり直します。セッション開始時にも同じ行を表示するので、最初のコミットから正しく入ります。`CLAUDE_COAUTHOR` は `.claude/settings.json` の `env` にあり、インストール時に `--coauthor "名前 <メール>"` か `--no-coauthor` で選びます。`.claude/settings.local.json` で上書きでき、`""` にするとチェックを無効にできます。対象は Claude が行うコミットだけで、あなたがターミナルで行うコミットには影響しません。

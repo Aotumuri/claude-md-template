@@ -48,8 +48,8 @@ sequenceDiagram
 - Network/auth errors are silent and do not update the timestamp, so the next session retries.
 - `.claude/State/` is git-ignored: each machine/clone keeps its own check timestamp and pending file.
 - The `startup` matcher means resume / clear / compact do not trigger the check.
-- Only the rules file is synced; changes to hooks, settings, subagents or skills reach a project when you re-run `Scripts/Install.sh` (or paste the update prompt from [SetupPrompt.md](SetupPrompt.md)).
+- Only the rules file is synced; changes to hooks, settings, subagents or skills reach a project when you re-run `Scripts/Install.sh` (or paste the update prompt from the [README](../README.md)).
 
 ## Co-author hook
 
-`.claude/Hooks/RequireCoAuthor.sh` (PreToolUse, `Bash`) blocks any `git commit` command that does not contain `Co-Authored-By: $CLAUDE_COAUTHOR`, and tells Claude the exact line to add, so Claude retries with it. `CLAUDE_COAUTHOR` is set in the `env` block of `.claude/settings.json`; override it in `.claude/settings.local.json`, or set it to `""` to turn the check off. It only checks commits Claude makes; your own terminal commits are not affected.
+`.claude/Hooks/RequireCoAuthor.sh` (PreToolUse, `Bash`) blocks any `git commit` command that does not contain `Co-Authored-By: $CLAUDE_COAUTHOR`, and tells Claude the exact line to add, so Claude retries with it. It also prints that line at every session start, so Claude gets the first commit right. `CLAUDE_COAUTHOR` lives in the `env` block of `.claude/settings.json` and is chosen at install time with `--coauthor "Name <email>"` or `--no-coauthor`; override it in `.claude/settings.local.json`, or set it to `""` to turn the check off. It only checks commits Claude makes; your own terminal commits are not affected.
