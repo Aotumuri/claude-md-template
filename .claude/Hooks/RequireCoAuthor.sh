@@ -2,8 +2,12 @@
 # PreToolUse hook (Bash): blocks a git commit whose command does not credit $CLAUDE_COAUTHOR with a Co-Authored-By trailer.
 set -u
 
+# From the environment, else from the settings files' env block (local settings first).
+DIR="${CLAUDE_PROJECT_DIR:-.}"
+CLAUDE_COAUTHOR="${CLAUDE_COAUTHOR:-$(cat "$DIR/.claude/settings.local.json" "$DIR/.claude/settings.json" 2>/dev/null | jq -r '.env.CLAUDE_COAUTHOR // empty' 2>/dev/null | head -n 1)}"
+
 # Not configured: allow everything.
-[ -z "${CLAUDE_COAUTHOR:-}" ] && exit 0
+[ -z "$CLAUDE_COAUTHOR" ] && exit 0
 
 command="$(jq -r '.tool_input.command // empty' 2>/dev/null)"
 
