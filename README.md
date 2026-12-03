@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-A template repository that gives every project the same Claude Code rules (`CLAUDE.md`), usage-saving subagents and skills that follow Anthropic's official guidance, and a SessionStart hook that checks this template repo about once a week and asks you before applying newer rules to a derived project.
+A template repository that gives every project the same Claude Code rules (`CLAUDE.md`), usage-saving subagents and skills that follow Anthropic's official guidance, a SessionStart hook that checks this template repo about once a week and automatically applies and commits newer rules in a derived project, and a hook that makes sure you are credited as co-author on Claude's commits.
 
 ## Files
 
@@ -10,8 +10,9 @@ A template repository that gives every project the same Claude Code rules (`CLAU
 | --- | --- |
 | `CLAUDE.md` | Entry point. Imports the rules and holds the per-project `## Claude Notes`. |
 | `.claude/Instructions/UserRequests.md` | The rules. First line holds the version (`v1.1.0`). |
-| `.claude/Hooks/CheckUpstreamUpdate.sh` | Weekly check against this template repo (SessionStart hook). |
-| `.claude/settings.json` | Registers the hook, denies reading secret `.env` files, runs unpinned subagents on Sonnet. |
+| `.claude/Hooks/CheckUpstreamUpdate.sh` | Weekly check against this template repo; applies and commits newer rules (SessionStart hook). |
+| `.claude/Hooks/RequireCoAuthor.sh` | Blocks Claude's `git commit` unless it has `Co-Authored-By: $CLAUDE_COAUTHOR` (PreToolUse hook). |
+| `.claude/settings.json` | Registers the hooks, sets `CLAUDE_COAUTHOR`, denies reading secret `.env` files, runs unpinned subagents on Sonnet. |
 | `.claude/agents/Explore.md` | Overrides the built-in `Explore` subagent to run on Haiku instead of Opus. |
 | `.claude/skills/` | `/handoff` (save state before `/clear`) and `/fill-claude-notes`. |
 | `Scripts/Install.sh` | Installs the setup into an existing project. |
@@ -44,7 +45,7 @@ Then replace this README with your project's own README, and run `/fill-claude-n
 
 ## Running (second time and later)
 
-Just start `claude` in the project. On a new session the hook runs automatically; it fetches at most once every 7 days and stays silent unless the template has a newer version.
+Just start `claude` in the project. On a new session the hook runs automatically; it fetches at most once every 7 days and stays silent unless the template has a newer version, which it applies and commits for you.
 
 To change the rules for all projects: edit `.claude/Instructions/UserRequests.md` in this repo, bump the version in its first line, and push.
 
@@ -58,6 +59,7 @@ To change the rules for all projects: edit `.claude/Instructions/UserRequests.md
 | `/usage`, `/context` | See what is using your allowance and context. |
 | `rm -rf .claude/State && .claude/Hooks/CheckUpstreamUpdate.sh` | Force an update check now. |
 | `CLAUDE_UPSTREAM_CHECK_DAYS=1` | Env var: change the check interval (days). |
+| `CLAUDE_COAUTHOR` | Env var (in `.claude/settings.json`): who to credit as co-author; change it to yourself, or `""` to disable. |
 | `CLAUDE_UPSTREAM_REPO=<owner/name>` | Env var: check a different template repo (e.g. a fork). `CLAUDE_UPSTREAM_BRANCH` sets the branch. |
 
 ## Credits
