@@ -146,7 +146,7 @@ Plan usage limits are shared across models and sessions, and every token in cont
   - `sonnet`: everyday implementation, tests, reviews. The default choice.
   - `opus` / `opusplan`: architecture, hard debugging, wide refactors. `opusplan` plans with Opus and executes with Sonnet.
 - Subagents run in their own context and each one costs its own tokens:
-  - Delegate broad searches to `Explore` and reviews to `code-reviewer`; they are pinned to cheaper models in `.claude/agents/`.
+  - Delegate broad searches to `Explore`; it is pinned to Haiku in `.claude/agents/`. Other subagents without a `model` run on Sonnet.
   - Do not spawn a subagent for something a single Grep / Read answers.
   - When you pass a `model` to a subagent, pick the cheapest one that fits the list above.
 - Reading:
