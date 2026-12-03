@@ -2,13 +2,27 @@
 # Installs this template's Claude setup (rules, update-check hook, settings, subagents and skills) into an existing project.
 set -euo pipefail
 
-if [ $# -ne 1 ]; then
-  echo "Usage: $0 <target-project-dir>" >&2
+usage() {
+  echo "Usage: $0 <target-project-dir> [--coauthor \"Name <email>\" | --no-coauthor]" >&2
   exit 1
-fi
+}
+
+[ $# -ge 1 ] || usage
+TARGET_ARG="$1"
+shift
+# Unset: keep the project's (or the template's) CLAUDE_COAUTHOR. Empty: disable the co-author check.
+COAUTHOR_SET=0
+COAUTHOR=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --coauthor) [ $# -ge 2 ] || usage; COAUTHOR_SET=1; COAUTHOR="$2"; shift 2 ;;
+    --no-coauthor) COAUTHOR_SET=1; COAUTHOR=""; shift ;;
+    *) usage ;;
+  esac
+done
 
 TEMPLATE="$(cd "$(dirname "$0")/.." && pwd)"
-TARGET="$(cd "$1" && pwd)"
+TARGET="$(cd "$TARGET_ARG" && pwd)"
 IMPORT_LINE="@.claude/Instructions/UserRequests.md"
 
 mkdir -p "$TARGET/.claude"
@@ -57,6 +71,17 @@ elif command -v jq >/dev/null; then
   echo "Merged template settings into .claude/settings.json"
 else
   echo "WARNING: jq not found. Merge $TEMPLATE/.claude/settings.json into $SETTINGS manually." >&2
+fi
+
+# Co-author check: apply the choice given on the command line.
+if [ "$COAUTHOR_SET" = 1 ]; then
+  if command -v jq >/dev/null; then
+    updated="$(jq --arg v "$COAUTHOR" '.env.CLAUDE_COAUTHOR = $v' "$SETTINGS")"
+    printf '%s\n' "$updated" >"$SETTINGS"
+    if [ -n "$COAUTHOR" ]; then echo "Co-author check on: $COAUTHOR"; else echo "Co-author check off"; fi
+  else
+    echo "WARNING: jq not found. Set env.CLAUDE_COAUTHOR in $SETTINGS manually." >&2
+  fi
 fi
 
 # .gitignore: keep per-machine state and personal files out of git.
