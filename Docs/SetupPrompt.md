@@ -2,7 +2,7 @@
 
 [日本語](SetupPrompt.ja.md)
 
-Copy one block, paste it into Claude Code started in the target project, and it does the rest. Replace nothing; the prompts are self-contained.
+Copy one block, paste it into Claude Code started in the target project, and it does the rest. There are no placeholders to fill in.
 
 ## Install into this project (new or existing)
 
