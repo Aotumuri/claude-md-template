@@ -1,6 +1,6 @@
-# User Requests v1.0.0
+# User Requests v1.1.0
 
-Standing rules from the user for every project created from claude-md-template (based on konbraphat51's CLAUDE.md Gist). Template updates are detected by the SessionStart hook, so do NOT fetch them yourself. Bump the version in the first line whenever this file is changed in the template repo.
+Standing rules from the user for every project created from claude-md-template (based on konbraphat51's CLAUDE.md Gist). Template updates are detected by the SessionStart hook, so do not fetch them yourself. Bump the version in the first line whenever this file is changed in the template repo.
 
 ## 1. Conversation
 
@@ -10,6 +10,7 @@ Standing rules from the user for every project created from claude-md-template (
 
 - Write SOLID, readable, maintainable code.
 - Frontend: debug it yourself. Run it and verify in the built-in browser (preview tools) before reporting done.
+- Finish with evidence: run the relevant test, type check or lint command and report the command and its result, not just "it works".
 - After every code change, check all documents (`README*`, `/Docs/**`) and update any that became stale.
 
 ## 3. Comments (always English)
@@ -67,6 +68,7 @@ def transcribe(
 | Docs only for AI agents (e.g. `.claude/**`) | anywhere | English only |
 
 - Architecture docs should help understanding the code: class diagrams, sequence diagrams, etc. (Mermaid).
+- `CLAUDE.md` → `## Claude Notes`: edit it freely to record what later sessions cannot infer from the code (exact commands, non-obvious decisions, gotchas). Keep it short; `/fill-claude-notes` drafts it.
 - `/README.md` must contain:
   1. System name as H1
   2. Plain description of what the system does
@@ -134,3 +136,29 @@ Language-specific casing:
 | Python | UpperCamelCase | snake_case, private → `_` prefix | snake_case, private → `_` prefix | |
 | C# | UpperCamelCase | UpperCamelCase | lowerCamelCase | Properties lowerCamelCase, Enums UpperCamelCase |
 | Rust | | | | File names snake_case |
+
+## 11. Usage limits and context economy
+
+Plan usage limits are shared across models and sessions, and every token in context is re-sent on each turn. Spend them deliberately.
+
+- Model per task (suggest a switch to the user when the current one does not fit; you cannot switch it yourself):
+  - `haiku`: searching, reading, mechanical edits, summarizing logs.
+  - `sonnet`: everyday implementation, tests, reviews. The default choice.
+  - `opus` / `opusplan`: architecture, hard debugging, wide refactors. `opusplan` plans with Opus and executes with Sonnet.
+- Subagents run in their own context and each one costs its own tokens:
+  - Delegate broad searches to `Explore` and reviews to `code-reviewer`; they are pinned to cheaper models in `.claude/agents/`.
+  - Do not spawn a subagent for something a single Grep / Read answers.
+  - When you pass a `model` to a subagent, pick the cheapest one that fits the list above.
+- Reading:
+  - Grep / Glob before Read; read only the needed range of large files; do not re-read a file whose content is already in context.
+  - Never dump long output into context: pipe through `tail`, `head` or `grep`, and re-run only the failing tests.
+  - Prefer CLIs (`gh`, `git`, …) over MCP servers that do the same job.
+- Session hygiene (suggest to the user at natural break points):
+  - `/clear` between unrelated tasks; before that, `/handoff` saves the state to resume from.
+  - `/compact <focus>` when a long task must continue in the same session.
+  - After two failed corrections of the same problem, stop and propose `/clear` with a sharper prompt.
+- Keep `CLAUDE.md` + this file under ~200 lines: put long procedures in skills (`.claude/skills/`) and file-type rules in `.claude/rules/` with `paths:` frontmatter, which load only when needed.
+
+## Compact instructions
+
+When compacting, keep: the user's current goal, decisions made and why, files changed, commands that verify the work and their last results, and open TODOs. Drop: full file contents, long tool outputs, and dead ends.
