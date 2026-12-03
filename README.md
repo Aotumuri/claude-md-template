@@ -2,23 +2,29 @@
 
 [日本語](README.ja.md)
 
-A template repository that gives every project the same Claude Code rules (`CLAUDE.md`), plus a SessionStart hook that checks this template repo about once a week and asks you before applying newer rules to a derived project.
+A template repository that gives every project the same Claude Code rules (`CLAUDE.md`), usage-saving subagents and skills that follow Anthropic's official guidance, and a SessionStart hook that checks this template repo about once a week and asks you before applying newer rules to a derived project.
 
 ## Files
 
 | Path | Role |
 | --- | --- |
 | `CLAUDE.md` | Entry point. Imports the rules and holds the per-project `## Claude Notes`. |
-| `.claude/Instructions/UserRequests.md` | The rules. First line holds the version (`v1.0.0`). |
+| `.claude/Instructions/UserRequests.md` | The rules. First line holds the version (`v1.1.0`). |
 | `.claude/Hooks/CheckUpstreamUpdate.sh` | Weekly check against this template repo (SessionStart hook). |
-| `.claude/settings.json` | Registers the hook. |
+| `.claude/settings.json` | Registers the hook, denies reading secret `.env` files, runs unpinned subagents on Sonnet. |
+| `.claude/agents/` | Subagents: `Explore` (Haiku), `code-reviewer` and `docs-syncer` (Sonnet). |
+| `.claude/skills/` | `/handoff` (save state before `/clear`) and `/fill-claude-notes`. |
 | `Scripts/Install.sh` | Installs the setup into an existing project. |
 
-See [Docs/UpdateFlow.md](Docs/UpdateFlow.md) for how updates work.
+- [Docs/SetupPrompt.md](Docs/SetupPrompt.md): prompts to paste into Claude Code to install or update.
+- [Docs/ModelAndUsage.md](Docs/ModelAndUsage.md): model choice and how the template saves usage.
+- [Docs/UpdateFlow.md](Docs/UpdateFlow.md): how rule updates reach derived projects.
 
 ## Setup
 
-New project — on GitHub click **Use this template**, or:
+Quickest: start `claude` in your project and paste the install prompt from [Docs/SetupPrompt.md](Docs/SetupPrompt.md). Claude clones this repo, runs the installer, fills `## Claude Notes` and commits.
+
+Manually — new project — on GitHub click **Use this template**, or:
 
 ```bash
 gh repo create MyProject --template <owner>/claude-md-template --private --clone
@@ -34,7 +40,7 @@ git clone https://github.com/<owner>/claude-md-template.git
 claude-md-template/Scripts/Install.sh path/to/MyProject
 ```
 
-Then replace this README with your project's own README.
+Then replace this README with your project's own README, and run `/fill-claude-notes` in Claude Code.
 
 ## Running (second time and later)
 
@@ -46,7 +52,10 @@ To change the rules for all projects: edit `.claude/Instructions/UserRequests.md
 
 | Command | Purpose |
 | --- | --- |
-| `Scripts/Install.sh <dir>` | Install / re-install into another project (idempotent). |
+| `Scripts/Install.sh <dir>` | Install / re-install into another project (idempotent; keeps your settings, agents and skills). |
+| `/handoff`, `/fill-claude-notes` | Skills: save state before `/clear`; draft the project notes. |
+| `/model sonnet`, `/model opusplan` | Pick a model per task (see [ModelAndUsage](Docs/ModelAndUsage.md)). |
+| `/usage`, `/context` | See what is using your allowance and context. |
 | `rm -rf .claude/State && .claude/Hooks/CheckUpstreamUpdate.sh` | Force an update check now. |
 | `CLAUDE_UPSTREAM_CHECK_DAYS=1` | Env var: change the check interval (days). |
 | `CLAUDE_UPSTREAM_REPO=<owner/name>` | Env var: check a different template repo (e.g. a fork). `CLAUDE_UPSTREAM_BRANCH` sets the branch. |
