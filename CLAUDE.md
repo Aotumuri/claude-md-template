@@ -4,7 +4,7 @@
 
 ## Claude Notes
 
-<!-- Claude can freely edit below this line. Record only what Claude cannot infer from the code: exact commands, non-obvious decisions and gotchas. Run /fill-claude-notes to draft it. HTML comments like this one are stripped before Claude reads the file, so they cost no tokens. -->
+<!-- For humans: Claude records project knowledge below (the rule is in UserRequests.md §4). Keep only what Claude cannot infer from the code. Run /fill-claude-notes to draft it. HTML comments are stripped before Claude reads this file, so they cost no tokens. -->
 
 ### Commands
 
