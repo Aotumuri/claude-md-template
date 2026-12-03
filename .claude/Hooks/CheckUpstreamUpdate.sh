@@ -59,10 +59,11 @@ commit_rules() {
     echo "Not a git repository, so nothing was committed."
     return
   fi
-  local trailer=()
+  local coauthor trailer=()
+  coauthor="${CLAUDE_COAUTHOR:-$(cat "$ROOT/.claude/settings.local.json" "$ROOT/.claude/settings.json" 2>/dev/null | jq -r '.env.CLAUDE_COAUTHOR // empty' 2>/dev/null | head -n 1)}"
   # Credit the configured co-author unless they are the committer already.
-  if [ -n "${CLAUDE_COAUTHOR:-}" ] && ! printf '%s' "$CLAUDE_COAUTHOR" | grep -qiF "<$(git -C "$ROOT" config user.email)>"; then
-    trailer=(--trailer "Co-Authored-By: $CLAUDE_COAUTHOR")
+  if [ -n "$coauthor" ] && ! printf '%s' "$coauthor" | grep -qiF "<$(git -C "$ROOT" config user.email)>"; then
+    trailer=(--trailer "Co-Authored-By: $coauthor")
   fi
   git -C "$ROOT" add -- "$UPSTREAM_PATH" &&
     git -C "$ROOT" commit -q -m "docs: update UserRequests to v$1 from claude-md-template" "${trailer[@]}" -- "$UPSTREAM_PATH" >/dev/null 2>&1 &&
