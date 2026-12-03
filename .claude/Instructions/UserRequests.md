@@ -1,6 +1,6 @@
 # User Requests v1.1.0
 
-Standing rules from the user for every project created from claude-md-template (based on konbraphat51's CLAUDE.md Gist). Template updates are detected by the SessionStart hook, so do not fetch them yourself. Bump the version in the first line whenever this file is changed in the template repo.
+Standing rules from the user for every project created from claude-md-template (based on konbraphat51's CLAUDE.md Gist). Template updates are applied by the SessionStart hook, so do not fetch them yourself. Bump the version in the first line whenever this file is changed in the template repo.
 
 ## 1. Conversation
 
@@ -85,6 +85,7 @@ def transcribe(
 - Commit granularly: one small, self-contained unit per commit, committed as soon as its checks pass. Never bundle a whole subsystem.
 - Angular Conventional Commits prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, …). Changes in `/ResearchNotes/` use `resn:`.
 - `git commit`: allowed without asking.
+- Co-author: end every commit message with `Co-Authored-By: <value of env CLAUDE_COAUTHOR>` when it is set (a PreToolUse hook blocks commits without it).
 - `git push`: only with the user's permission — EXCEPT in a cloud environment (e.g. Claude Code on the web), where pushing is always allowed.
 
 ## 7. Environment variables
