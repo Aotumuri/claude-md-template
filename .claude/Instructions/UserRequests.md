@@ -137,27 +137,11 @@ Language-specific casing:
 | C# | UpperCamelCase | UpperCamelCase | lowerCamelCase | Properties lowerCamelCase, Enums UpperCamelCase |
 | Rust | | | | File names snake_case |
 
-## 11. Usage limits and context economy
+## 11. Usage limits
 
-Plan usage limits are shared across models and sessions, and every token in context is re-sent on each turn. Spend them deliberately.
-
-- Model per task (suggest a switch to the user when the current one does not fit; you cannot switch it yourself):
-  - `haiku`: searching, reading, mechanical edits, summarizing logs.
-  - `sonnet`: everyday implementation, tests, reviews. The default choice.
-  - `opus` / `opusplan`: architecture, hard debugging, wide refactors. `opusplan` plans with Opus and executes with Sonnet.
-- Subagents run in their own context and each one costs its own tokens:
-  - Delegate broad searches to `Explore`; it is pinned to Haiku in `.claude/agents/`. Other subagents without a `model` run on Sonnet.
-  - Do not spawn a subagent for something a single Grep / Read answers.
-  - When you pass a `model` to a subagent, pick the cheapest one that fits the list above.
-- Reading:
-  - Grep / Glob before Read; read only the needed range of large files; do not re-read a file whose content is already in context.
-  - Never dump long output into context: pipe through `tail`, `head` or `grep`, and re-run only the failing tests.
-  - Prefer CLIs (`gh`, `git`, …) over MCP servers that do the same job.
-- Session hygiene (suggest to the user at natural break points):
-  - `/clear` between unrelated tasks; before that, `/handoff` saves the state to resume from.
-  - `/compact <focus>` when a long task must continue in the same session.
-  - After two failed corrections of the same problem, stop and propose `/clear` with a sharper prompt.
-- Keep `CLAUDE.md` + this file under ~200 lines: put long procedures in skills (`.claude/skills/`) and file-type rules in `.claude/rules/` with `paths:` frontmatter, which load only when needed.
+- Delegate broad codebase searches to `Explore` (runs on Haiku). Answer a simple lookup with one Grep / Read instead of a subagent.
+- Keep tool output short: pipe long logs through `tail` / `grep`, and re-run only the failing tests.
+- When the task clearly fits a different model, or the session has grown long, say so in one line (e.g. `/model sonnet`, or `/handoff` then `/clear`).
 
 ## Compact instructions
 
