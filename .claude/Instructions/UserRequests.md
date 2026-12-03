@@ -143,7 +143,3 @@ Language-specific casing:
 - Delegate broad codebase searches to `Explore` (runs on Haiku). Answer a simple lookup with one Grep / Read instead of a subagent.
 - Keep tool output short: pipe long logs through `tail` / `grep`, and re-run only the failing tests.
 - When the task clearly fits a different model, or the session has grown long, say so in one line (e.g. `/model sonnet`, or `/handoff` then `/clear`).
-
-## Compact instructions
-
-When compacting, keep: the user's current goal, decisions made and why, files changed, commands that verify the work and their last results, and open TODOs. Drop: full file contents, long tool outputs, and dead ends.
