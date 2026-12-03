@@ -12,7 +12,7 @@
 | `.claude/Instructions/UserRequests.md` | ルール本体。1 行目にバージョン（`v1.1.0`） |
 | `.claude/Hooks/CheckUpstreamUpdate.sh` | このテンプレートリポジトリとの週次チェック（SessionStart フック） |
 | `.claude/settings.json` | フックの登録、秘密の `.env` の読み取り禁止、モデル未指定のサブエージェントを Sonnet で実行 |
-| `.claude/agents/` | サブエージェント: `Explore`（Haiku）、`code-reviewer` と `docs-syncer`（Sonnet） |
+| `.claude/agents/Explore.md` | 組み込みの `Explore` サブエージェントを Opus ではなく Haiku で動かす |
 | `.claude/skills/` | `/handoff`（`/clear` 前に状態を保存）と `/fill-claude-notes` |
 | `Scripts/Install.sh` | 既存プロジェクトへのインストール |
 

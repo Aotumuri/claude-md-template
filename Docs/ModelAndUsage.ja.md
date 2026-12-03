@@ -27,15 +27,12 @@
 ```mermaid
 flowchart LR
   Main["メインセッション<br/>（あなたの /model）"] -->|広い検索| Explore["Explore<br/>haiku"]
-  Main -->|差分のレビュー| Reviewer["code-reviewer<br/>sonnet"]
-  Main -->|ドキュメント更新| Docs["docs-syncer<br/>sonnet"]
   Main -->|その他のサブエージェント| GP["general-purpose など<br/>env により sonnet"]
 ```
 
 | 場所 | 設定 | 効果 |
 | --- | --- | --- |
 | `.claude/agents/Explore.md` | `model: haiku` | 組み込みの Explore を上書き（サブスクリプションでは本来 Opus で動く） |
-| `.claude/agents/CodeReviewer.md`、`DocsSyncer.md` | `model: sonnet` | レビューとドキュメント更新を、新しく安いコンテキストで行う |
 | `.claude/settings.json` | `env.CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"` | `model` 指定のないサブエージェントがメインのモデルではなく Sonnet で動く |
 | `.claude/skills/Handoff/` | `/handoff` | 作業状態を保存し、`/clear` 後に小さいコンテキストで再開できる |
 | `UserRequests.md` 11 章 | ルール | Claude が必要な範囲だけ読み、検索を委譲し、出力を絞り、`/clear`・`/compact`・モデル切替を提案する |

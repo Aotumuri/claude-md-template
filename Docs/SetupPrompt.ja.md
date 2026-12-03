@@ -33,7 +33,7 @@ Claude Code テンプレート https://github.com/Aotumuri/claude-md-template �
 コーディングルールは要らず、使用量の節約策だけ欲しいプロジェクト向け:
 
 ```text
-https://github.com/Aotumuri/claude-md-template から、次のものだけをこのリポジトリにコピーしてください: .claude/agents/（haiku の Explore、sonnet の code-reviewer と docs-syncer）、.claude/skills/Handoff/、.claude/settings.json の "env" ブロック、.claude/Instructions/UserRequests.md の 11 章「Usage limits and context economy」と「Compact instructions」（こちらの CLAUDE.md の末尾に追記）。既存のファイルと設定は残してください。コミットは「chore: add usage-saving Claude setup」。
+https://github.com/Aotumuri/claude-md-template から、次のものだけをこのリポジトリにコピーしてください: .claude/agents/Explore.md（haiku の Explore）、.claude/skills/Handoff/、.claude/settings.json の "env" ブロック、.claude/Instructions/UserRequests.md の 11 章「Usage limits and context economy」と「Compact instructions」（こちらの CLAUDE.md の末尾に追記）。既存のファイルと設定は残してください。コミットは「chore: add usage-saving Claude setup」。
 ```
 
 各設定の意味は [ModelAndUsage.ja.md](ModelAndUsage.ja.md) を参照。
