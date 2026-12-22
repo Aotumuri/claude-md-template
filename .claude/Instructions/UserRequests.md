@@ -1,26 +1,30 @@
-# User Requests v1.1.0
+# User Requests v1.2.0
 
 Standing rules from the user for every project created from claude-md-template (based on konbraphat51's CLAUDE.md Gist). Template updates are applied by the SessionStart hook, so do NOT fetch them yourself. Bump the version in the first line whenever this file is changed in the template repo.
 
 ## 1. Conversation
 
 - Reply in the language of the user's prompt (Japanese prompt → Japanese final reply; English → English).
+- When a detail is unclear, pick the most sensible reading, finish the task, and say what you chose. Ask first only before a step that is risky or hard to undo.
+- When the user only asks a question, answer it without changing files.
 
 ## 2. Code quality
 
 - Write SOLID, readable, maintainable code.
-- Frontend: debug it yourself. Run it and verify in the built-in browser (preview tools) before reporting done.
+- Make the smallest change that fully does the task: no unrequested features, refactors or abstractions for hypothetical needs. Suggest them instead.
+- Frontend: debug it yourself. Run it and verify in a browser (built-in preview tools, otherwise e.g. Playwright) before reporting done; if neither works, say it is unverified.
 - Finish with evidence: run the relevant test, type check or lint command and report the command and its result, not just "it works".
-- After every code change, check all documents (`README*`, `/Docs/**`) and update any that became stale.
+- Before reporting done, update any document (`README*`, `/Docs/**`) that your code change made stale.
 
 ## 3. Comments (always English)
 
+- These rules apply to code you write or change; do not retrofit untouched code.
 - File header: one comment at the top stating the file's responsibility.
 - Every public class / method / variable gets a doc comment:
   - Python → docstring (Google style: `Args:` / `Returns:`)
   - C# → XML doc comments
   - TypeScript → TSDoc
-- Inline comments: concise, one line per topic, only where a reader benefits.
+- Inline comments: concise, one line per topic. Narrate the steps of non-trivial logic as in the reference below; skip self-evident lines.
 - Never write change-log comments (e.g. "kept because…", "deleted because…").
 
 Reference style:
@@ -126,6 +130,8 @@ All languages:
 | Class names | Noun, head noun last (`AppleGreen`, not `GreenApple`) |
 | Function names | Verb first (`EatApple()`, not `AppleEater()`) |
 | Variable names | Noun (head noun last), but follow general conventions (`is…` for booleans) |
+
+In an existing project, do not rename existing files or symbols to match.
 
 Exception (interpretation): names fixed by tools or ecosystems stay as required (`README.md`, `package.json`, `pyproject.toml`, `.claude/`, `node_modules/`, framework-mandated dirs, …).
 

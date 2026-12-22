@@ -2,7 +2,7 @@
 
 [日本語](UpdateFlow.ja.md)
 
-The rules live in `.claude/Instructions/UserRequests.md`, imported by `CLAUDE.md`. Its first line carries a version (`# User Requests v1.1.0`). Projects created from this template check the template repo for a higher version and, when they find one, replace the rules file and commit it automatically. The only exception is a rules file with uncommitted local edits: then nothing is overwritten and Claude asks you how to merge.
+The rules live in `.claude/Instructions/UserRequests.md`, imported by `CLAUDE.md`. Its first line carries a version (`# User Requests v1.2.0`). Projects created from this template check the template repo for a higher version and, when they find one, replace the rules file and commit it automatically. The only exception is a rules file with uncommitted local edits: then nothing is overwritten and Claude asks you how to merge.
 
 ```mermaid
 sequenceDiagram

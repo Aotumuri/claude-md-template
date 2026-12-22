@@ -25,7 +25,7 @@ Claude Code テンプレート https://github.com/Aotumuri/claude-md-template �
 | パス | 役割 |
 | --- | --- |
 | `CLAUDE.md` | 入口。ルールを import し、プロジェクト固有の `## Claude Notes` を持つ |
-| `.claude/Instructions/UserRequests.md` | ルール本体。1 行目にバージョン（`v1.1.0`） |
+| `.claude/Instructions/UserRequests.md` | ルール本体。1 行目にバージョン（`v1.2.0`） |
 | `.claude/Hooks/CheckUpstreamUpdate.sh` | このテンプレートリポジトリとの週次チェック。新しいルールを適用してコミット（SessionStart フック） |
 | `.claude/Hooks/RequireCoAuthor.sh` | `Co-Authored-By: $CLAUDE_COAUTHOR` のない Claude の `git commit` をブロック（PreToolUse フック） |
 | `.claude/settings.json` | フックの登録、`CLAUDE_COAUTHOR` の設定、秘密の `.env` の読み取り禁止、モデル未指定のサブエージェントを Sonnet で実行 |
