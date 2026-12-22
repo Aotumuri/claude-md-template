@@ -25,7 +25,7 @@ Install the Claude Code template https://github.com/Aotumuri/claude-md-template 
 | Path | Role |
 | --- | --- |
 | `CLAUDE.md` | Entry point. Imports the rules and holds the per-project `## Claude Notes`. |
-| `.claude/Instructions/UserRequests.md` | The rules. First line holds the version (`v1.1.0`). |
+| `.claude/Instructions/UserRequests.md` | The rules. First line holds the version (`v1.2.0`). |
 | `.claude/Hooks/CheckUpstreamUpdate.sh` | Weekly check against this template repo; applies and commits newer rules (SessionStart hook). |
 | `.claude/Hooks/RequireCoAuthor.sh` | Blocks Claude's `git commit` unless it has `Co-Authored-By: $CLAUDE_COAUTHOR` (PreToolUse hook). |
 | `.claude/settings.json` | Registers the hooks, sets `CLAUDE_COAUTHOR`, denies reading secret `.env` files, runs unpinned subagents on Sonnet. |

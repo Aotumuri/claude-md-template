@@ -2,7 +2,7 @@
 
 [English](UpdateFlow.md)
 
-ルールは `CLAUDE.md` が import する `.claude/Instructions/UserRequests.md` にあり、1 行目にバージョン（`# User Requests v1.1.0`）を持ちます。このテンプレートから作ったプロジェクトはテンプレートリポジトリにより高いバージョンがないかを確認し、見つかればルールファイルを置き換えて自動でコミットします。例外はルールファイルに未コミットのローカル変更がある場合だけで、そのときは上書きせず、Claude がマージ方法をあなたに確認します。
+ルールは `CLAUDE.md` が import する `.claude/Instructions/UserRequests.md` にあり、1 行目にバージョン（`# User Requests v1.2.0`）を持ちます。このテンプレートから作ったプロジェクトはテンプレートリポジトリにより高いバージョンがないかを確認し、見つかればルールファイルを置き換えて自動でコミットします。例外はルールファイルに未コミットのローカル変更がある場合だけで、そのときは上書きせず、Claude がマージ方法をあなたに確認します。
 
 ```mermaid
 sequenceDiagram
