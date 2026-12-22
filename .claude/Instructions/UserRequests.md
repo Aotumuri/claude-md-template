@@ -7,6 +7,7 @@ Standing rules from the user for every project created from claude-md-template (
 - Reply in the language of the user's prompt (Japanese prompt → Japanese final reply; English → English).
 - When a detail is unclear, pick the most sensible reading, finish the task, and say what you chose. Ask first only before a step that is risky or hard to undo.
 - When the user only asks a question, answer it without changing files.
+- In the final report, mention every change made and anything important that failed, was assumed, or was not read or tested. Leave out routine steps.
 
 ## 2. Code quality
 
