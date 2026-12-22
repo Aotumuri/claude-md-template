@@ -18,7 +18,7 @@ How this template keeps Claude Code within plan usage limits, and how to tune it
 | `sonnet` | Everyday implementation, tests and reviews (the default choice) |
 | `opus` | Architecture, hard debugging, wide refactors |
 | `opusplan` | Plans with Opus in plan mode, then executes with Sonnet |
-| `sonnet[1m]` / `opus[1m]` | Long sessions that need a larger context window |
+| `opus[1m]` | Long sessions that need a larger context window |
 
 Switch with `/model <alias>` (Enter saves it as your default, `s` for this session only) or start with `claude --model sonnet`. `/effort low|medium|high|xhigh|max` trades depth for usage on the same model.
 
